@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' data: blob:; img-src 'self' blob: data:; style-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0f766e">
+<title>Giám sát vết mổ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Giám sát vết mổ</h1><button id="add" class="primary">Tải PDF</button></header>
+<main id="view"></main>
+<nav id="tabs">
+<button data-tab="list">Ca bệnh</button><button data-tab="stats">Thống kê</button><button data-tab="backup">Sao lưu</button>
+</nav>
+<input id="pdf" type="file" accept="application/pdf,.pdf" multiple hidden>
+<input id="restore" type="file" accept="application/json,.json" hidden>
+<div id="toast" role="status"></div>
+<dialog id="dlg"></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
