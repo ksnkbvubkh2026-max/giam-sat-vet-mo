@@ -93,12 +93,16 @@ export function parseRecord(pages, antibiotics = AB) {
 
   const hasDrain = /(đặt|để)[^.\n]{0,25}dẫn lưu/i.test(o);
   const pulled = post.find(e => /rút[^.\n]{0,12}(dẫn lưu|DL)/i.test(e.text));
-  const drained = post.some(e => /dẫn lưu ra/i.test(e.text));
-  const ran = post.filter(e => /dẫn lưu\s+(còn\s+)?ra/i.test(e.text)), d0 = hasDrain ? { date: sx, page: op.n } : ran[0], lastRan = ran.at(-1)?.date || sx;
-  // Không có y lệnh rút: lấy ngày ghi "không còn ra dịch/máu" sau lần cuối còn ra dịch
+  const ran = post.filter(e => /dẫn lưu\s+(còn\s+)?ra/i.test(e.text)), d0 = ran[0] || (hasDrain ? { date: sx, page: op.n } : pulled && { date: sx, page: op.n }), lastRan = ran.at(-1)?.date || sx;
+  // Bắt đầu: tờ điều trị đầu tiên ghi dẫn lưu ra dịch. Kết thúc: rút dẫn lưu hoặc ghi "không còn ra dịch/máu" sau lần cuối còn ra dịch
   const dry = post.find(e => e.date >= lastRan && e.date > sx && /(vết mổ|dẫn lưu|\bDL\b)[^.\n]{0,30}(không|hết)\s+(còn\s+)?(ra\s+)?(thêm\s+)?[^.\n]{0,8}(dịch|máu)/i.test(e.text));
-  const d1 = d0 && (pulled || dry);
-  F.drainStart = { v: d0?.date || '', page: d0?.page || null, low: !hasDrain && (drained || !!pulled) };
+  const d1 = d0 && [pulled, dry].filter(Boolean).sort((x, y) => x.date.localeCompare(y.date))[0]; // không bao giờ lấy ngày ra viện thay thế
+  F.drainStart = { v: d0?.date || '', page: d0?.page || null, low: !ran.length && (hasDrain || !!pulled) };
+  // Hậu phẫu: từ lần ghi nhận đầu tiên sau mổ đến tờ điều trị cho ra viện
+  const out = post.map(e => ({ e, m: /(?:cho|chờ|chọ)\s+(?:(?:bệnh nhân|người bệnh|BN)\s+)?(?:ra|xuất) viện([^\n]{0,40})/i.exec(e.text) })).filter(x => x.m).at(-1);
+  const p0 = post[0], outDate = out && (iso(out.m[1]) || out.e.date);
+  F.postOpStart = { v: p0?.date || sx, page: p0?.page || null, low: !p0 };
+  F.postOpEnd = { v: outDate || F.dischargeDate.v, page: out ? out.e.page : F.dischargeDate.page, low: !out };
   F.drainEnd = { v: d1?.date || '', page: d1?.page || null, low: !!d0 && !d1 };
 
   // Dự phòng: y lệnh dùng trước mổ/rạch da. Trước mổ: kháng sinh điều trị khác trước ngày mổ.
