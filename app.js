@@ -1,5 +1,6 @@
 import * as pdfjs from './vendor/pdf.min.mjs';
 import { readPdf, parseRecord, defaultAntibiotics } from './reader.js';
+import { PHIEN_BAN } from './quy-tac.js';
 pdfjs.GlobalWorkerOptions.workerSrc = new URL('./vendor/pdf.worker.min.mjs', import.meta.url).href;
 
 const $ = s => document.querySelector(s), view = $('#view');
@@ -184,7 +185,7 @@ async function restore(file) {
 }
 async function backup() {
   const n = (await live()).length, last = await meta('lastBackup'), keep = await navigator.storage?.persisted?.();
-  view.innerHTML = `<div class="card"><h2>Sao lưu</h2><p>${n} ca trên máy này</p><p class="sub">${last ? `Lần gần nhất: ${new Date(last).toLocaleString('vi-VN')}` : 'Chưa sao lưu lần nào.'}</p><div class="row"><button id="bk" class="primary">Sao lưu</button><button id="rs">Khôi phục</button></div><p class="sub">Dữ liệu chỉ nằm trên máy này. Xoá dữ liệu trình duyệt sẽ mất ca chưa sao lưu. Tệp sao lưu có thông tin bệnh nhân, nên cất ở nơi riêng tư.</p>${keep === false ? '<p class="sub">Thêm trang vào màn hình chính để dữ liệu được giữ ổn định hơn.</p>' : ''}</div><div class="card"><h2>Báo cáo</h2><button id="csv" ${n ? '' : 'disabled'}>Xuất bảng Excel (CSV)</button></div>`;
+  view.innerHTML = `<div class="card"><h2>Sao lưu</h2><p>${n} ca trên máy này</p><p class="sub">${last ? `Lần gần nhất: ${new Date(last).toLocaleString('vi-VN')}` : 'Chưa sao lưu lần nào.'}</p><div class="row"><button id="bk" class="primary">Sao lưu</button><button id="rs">Khôi phục</button></div><p class="sub">Dữ liệu chỉ nằm trên máy này. Xoá dữ liệu trình duyệt sẽ mất ca chưa sao lưu. Tệp sao lưu có thông tin bệnh nhân, nên cất ở nơi riêng tư.</p>${keep === false ? '<p class="sub">Thêm trang vào màn hình chính để dữ liệu được giữ ổn định hơn.</p>' : ''}</div><div class="card"><h2>Báo cáo</h2><button id="csv" ${n ? '' : 'disabled'}>Xuất bảng Excel (CSV)</button></div><p class="sub">Phiên bản ${h(PHIEN_BAN)}</p>`;
   $('#bk').onclick = saveBackup; $('#rs').onclick = () => $('#restore').click(); $('#csv').onclick = saveCsv;
 }
 

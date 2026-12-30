@@ -1,3 +1,7 @@
 *.pdf
+!kiem-tra/benh_an_mau.pdf
 *.csv
-GiamSatVetMo_*
+*.json
+*.xls*
+*.doc*
+*.zip

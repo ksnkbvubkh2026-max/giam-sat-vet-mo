@@ -1,18 +1,21 @@
 // Đọc bệnh án in từ EMR ngay trên thiết bị. Không gọi mạng, không gọi AI.
-const AB = ['Biofazolin','Oramycin','Fordamet','Curam','Biocemet','Klamentin','Amoxiclav','Zinnat','Zinacef','Rocephin','Tienam','Invanz','Sulperazon','Ofloxacin','Cephalexin','Cefdinir','Cefpodoxim','Cefadroxil','Tobramycin','Teicoplanin','Colistin','Cefotaxim','Clindamycin','Ceftriaxon','Cefazolin','Cefuroxim','Metronidazol','Levofloxacin','Ciprofloxacin','Moxifloxacin','Amoxicillin','Augmentin','Ampicillin','Unasyn','Vancomycin','Gentamicin','Amikacin','Meropenem','Imipenem','Ertapenem','Cefoperazon','Ceftazidim','Cefixim','Cefepim','Piperacillin','Tazocin','Linezolid','Doxycyclin','Azithromycin','Clarithromycin','Erythromycin','Roxithromycin','Spiramycin','Oxacillin','Penicillin','Sultamicillin','Cefoxitin','Doripenem','Tigecyclin','Fosfomycin','Polymyxin','Aztreonam','Ciprobay','Tavanic','Avelox','Tarivid','Norfloxacin','Flagyl','Dalacin','Zithromax','Klacid','Bactrim','Trimethoprim','Sulfamethoxazol','Bidiclav','Medoclav','Ofmantine','Tobrex','Meronem'];
+import * as Q from './quy-tac.js';
+const words = a => a.map(x => String(x).trim()).filter(Boolean).sort((x, y) => y.length - x.length);
+const alt = a => words(a).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/áp xe/gi, 'áp[ -]?xe').replace(/ /g, '\\s+')).join('|') || '(?!)';
+const AB = Q.KHANG_SINH.map(x => x.trim()).filter(Boolean);
 // Đuôi tên hoạt chất. Không dùng đuôi -mycin vì trùng thuốc hoá trị (Bleomycin, Mitomycin).
 const AB_STEM = "cef\\p{L}{3,}|\\p{L}+cillin|\\p{L}+floxacin|\\p{L}+penem";
-const NOT_AB = /cammic|medsamic|tranexamic|atisolu|prednisolon|medrol|dexa|paracetamol|ultradol|tramadol|ketorolac|algesin|nefopam|morphin|fentanyl|ibuprofen|diclofenac|coxib|prazol|nexium|ondansetron|vincomid|metoclopramid|vitamin|calci|natri|sodium|kali|magne|nước cất|glucos|glucolyte|ringer|furosemid|heparin|enoxaparin|lidocain|bupivacain|propofol|fresofol|midazolam|zodalan|diazepam|atropin|neostigmin|suopinchon|rocuronium|sevofluran|oxy dược|insulin|albumin|povidon|captohasan|amlodipin|losartan|levothyrox|chymotrypsin|alphachoay|cồn|oxy già/i;
+const NOT_AB = new RegExp(alt(Q.KHONG_PHAI_KHANG_SINH), 'i');
 const L0 = '(?<!\\p{L})', L1 = '(?!\\p{L})';
 // Có phủ định đứng trước cụm từ trong cùng câu ("không sưng, nề")
 const negated = before => { const s = before.replace(/(không|chưa|ko)\s+(có|còn|thấy|chảy|ra|ghi nhận)/gi, 'không'); const neg = Math.max(...['không', 'chưa', 'ko ', 'hết ', 'theo dõi', 'nguy cơ', 'phòng ', 'tránh ', 'kiểm soát'].map(w => s.toLowerCase().lastIndexOf(w))); const yes = Math.max(...['có ', 'nhưng', 'hơi ', 'chảy', 'vết mổ ', 'còn '].map(w => s.toLowerCase().lastIndexOf(w))); return neg >= 0 && neg >= yes; };
 const hit = (text, re) => { for (const m of text.matchAll(re)) { const st = Math.max(text.lastIndexOf('\n', m.index), text.lastIndexOf('.', m.index), text.lastIndexOf(';', m.index)) + 1; if (!negated(text.slice(st, m.index))) return one(text.slice(st, m.index + m[0].length)); } return ''; };
 const R = s => new RegExp(L0 + '(?:' + s + ')' + L1, 'giu');
 const CDC = {
-  organ: R('viêm phúc mạc|viêm trung thất|mủ màng phổi|áp[ -]?xe (?:tồn lưu|ổ bụng|trong ổ bụng|gan|dưới hoành|hố chậu|trung thất)|dẫn lưu ra[^.\\n]{0,20}mủ'),
-  abscess: R('áp[ -]?xe'), pus: R('(?<!đàm )(?<!đờm )mủ'), dehis: R('toác|hở vết mổ|hở mép|vết mổ hở|tách mép|bung chỉ|bung vết mổ'),
+  organ: R(alt(Q.NKVM_CO_QUAN) + '|dẫn lưu ra[^.\\n]{0,20}mủ'),
+  abscess: R('áp[ -]?xe'), pus: R('(?<!đàm )(?<!đờm )mủ'), dehis: R(alt(Q.TOAC_VET_MO)),
   dx: R('nhiễm (?:khuẩn|trùng) vết mổ|NKVM'), culture: R('cấy[^.\\n]{0,40}dương tính'), opened: R('mở (?:lại )?vết mổ|mở rộng vết mổ|để hở da'),
-  infl: R('sưng|phù nề|nề đỏ|nề|tấy đỏ|ửng đỏ|đỏ da|quầng đỏ|vết mổ đỏ|nóng đỏ') };
+  infl: R(alt(Q.VIEM_TAI_CHO)) };
 export const defaultAntibiotics = AB;
 const p2 = n => String(+n).padStart(2, '0');
 const iso = s => { const m = /(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{4})/.exec(s || ''); return m ? `${m[3]}-${p2(m[2])}-${p2(m[1])}` : ''; };
@@ -95,11 +98,11 @@ export function parseRecord(pages, antibiotics = AB) {
   const pulled = post.find(e => /rút[^.\n]{0,12}(dẫn lưu|DL)/i.test(e.text));
   const ran = post.filter(e => /dẫn lưu\s+(còn\s+)?ra/i.test(e.text)), d0 = ran[0] || (hasDrain ? { date: sx, page: op.n } : pulled && { date: sx, page: op.n }), lastRan = ran.at(-1)?.date || sx;
   // Bắt đầu: tờ điều trị đầu tiên ghi dẫn lưu ra dịch. Kết thúc: rút dẫn lưu hoặc ghi "không còn ra dịch/máu" sau lần cuối còn ra dịch
-  const dry = post.find(e => e.date >= lastRan && e.date > sx && /(vết mổ|dẫn lưu|\bDL\b)[^.\n]{0,30}(không|hết)\s+(còn\s+)?(ra\s+)?(thêm\s+)?[^.\n]{0,8}(dịch|máu)/i.test(e.text));
+  const dry = post.find(e => e.date >= lastRan && e.date > sx && (/(vết mổ|dẫn lưu|\bDL\b)[^.\n]{0,30}(không|hết)\s+(còn\s+)?(ra\s+)?(thêm\s+)?[^.\n]{0,8}(dịch|máu)/i.test(e.text) || R(alt(Q.KET_THUC_DAN_LUU)).test(e.text)));
   const d1 = d0 && [pulled, dry].filter(Boolean).sort((x, y) => x.date.localeCompare(y.date))[0]; // không bao giờ lấy ngày ra viện thay thế
   F.drainStart = { v: d0?.date || '', page: d0?.page || null, low: !ran.length && (hasDrain || !!pulled) };
   // Hậu phẫu: từ lần ghi nhận đầu tiên sau mổ đến tờ điều trị cho ra viện
-  const out = post.map(e => ({ e, m: /(?:cho|chờ|chọ)\s+(?:(?:bệnh nhân|người bệnh|BN)\s+)?(?:ra|xuất) viện([^\n]{0,40})/i.exec(e.text) })).filter(x => x.m).at(-1);
+  const out = post.map(e => ({ e, m: /(?:cho|chờ|chọ)\s+(?:(?:bệnh nhân|người bệnh|BN)\s+)?(?:ra|xuất) viện([^\n]{0,40})/i.exec(e.text) || new RegExp('(?:' + alt(Q.CHO_RA_VIEN) + ')([^\\n]{0,40})', 'i').exec(e.text) })).filter(x => x.m).at(-1);
   const p0 = post[0], outDate = out && (iso(out.m[1]) || out.e.date);
   F.postOpStart = { v: p0?.date || sx, page: p0?.page || null, low: !p0 };
   F.postOpEnd = { v: outDate || F.dischargeDate.v, page: out ? out.e.page : F.dischargeDate.page, low: !out };
@@ -158,9 +161,9 @@ export function parseRecord(pages, antibiotics = AB) {
   // Loại vết mổ: ưu tiên loại ghi trong phiếu phẫu thuật, sau đó theo quy ước "vết mổ khô, không đỏ" là Sạch
   const wm = /loại vết (?:mổ|thương)[^:\n]*:\s*([^\n]+)/i.exec(o)?.[1].toLowerCase() || '';
   const named = /sạch\s*[-–]?\s*nhiễm/.test(wm) ? 'Sạch - nhiễm (II)' : /bẩn/.test(wm) ? 'Bẩn (IV)' : /nhiễm/.test(wm) ? 'Nhiễm (III)' : /sạch/.test(wm) ? 'Sạch (I)' : '';
-  const clean = post.find(e => /vết mổ[^.;\n]{0,25}(khô|không\s+(sưng\s+)?đỏ)/i.test(e.text) && !/vết mổ[^.;\n]{0,15}(không|chưa)\s+khô/i.test(e.text));
+  const clean = post.find(e => (/vết mổ[^.;\n]{0,25}(khô|không\s+(sưng\s+)?đỏ)/i.test(e.text) || R(alt(Q.VET_MO_SACH)).test(e.text)) && !/vết mổ[^.;\n]{0,15}(không|chưa)\s+khô/i.test(e.text));
   // Mổ vào đường tiêu hoá, hô hấp, tiết niệu, sinh dục thường không phải loại I
-  const tract = /thực quản|dạ dày|ruột|tràng|hậu môn|túi mật|đường mật|tụy|phổi|phế quản|thanh quản|họng|hầu|miệng|lưỡi|amidan|xoang|tử cung|âm đạo|bàng quang|niệu|thận|tiền liệt/i.test(F.procedure.v);
+  const tract = new RegExp(alt(Q.MO_DUONG_TU_NHIEN), 'i').test(F.procedure.v);
   let wound = { v: '', why: '', page: null, low: true };
   if (named) wound = { v: named, why: 'Ghi trong phiếu phẫu thuật', page: op.n, low: false };
   else if (clean && !main && !ev.dehis) wound = { v: 'Sạch (I)', why: `Ghi nhận ${/không\s+(sưng\s+)?đỏ/i.test(clean.text) ? 'vết mổ không đỏ' : 'vết mổ khô'} (${dmy(clean.date)})${tract ? '. Phẫu thuật vào đường tự nhiên, cần xem lại' : ''}`, page: clean.page, low: tract };
