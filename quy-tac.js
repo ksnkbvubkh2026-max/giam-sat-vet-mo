@@ -3,7 +3,7 @@
 // Không phân biệt chữ hoa, chữ thường. Đừng xoá các dấu [ ] ;
 
 // Tăng số này mỗi lần sửa. Số hiện ở cuối trang Sao lưu trong app.
-export const PHIEN_BAN = '1.3.0';
+export const PHIEN_BAN = '1.3.1';
 
 // Tên thuốc là kháng sinh
 export const KHANG_SINH = [
@@ -20,7 +20,7 @@ export const KHANG_SINH = [
   'Polymyxin', 'Aztreonam', 'Ciprobay', 'Tavanic', 'Avelox', 'Tarivid',
   'Norfloxacin', 'Flagyl', 'Dalacin', 'Zithromax', 'Klacid', 'Bactrim',
   'Trimethoprim', 'Sulfamethoxazol', 'Bidiclav', 'Medoclav', 'Ofmantine', 'Tobrex',
-  'Meronem', 'Tedizolid',
+  'Meronem', 'Tedizolid', 'Dalbavancin',
 ];
 
 // Thuốc không phải kháng sinh: app sẽ không hỏi lại

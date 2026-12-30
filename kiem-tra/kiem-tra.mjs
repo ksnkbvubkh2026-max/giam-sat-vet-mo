@@ -42,6 +42,7 @@ T('3 nhóm KS, DP trùng sau mổ',`${S}|${N}|Ceftriaxon|Oramycin|Oramycin03-05|
 T('hoá trị, dị ứng',`${S}|${N}|||||`,[['01','Dị ứng Ceftriaxon'],['05','Vết mổ khô\nBleomycin 15mg\n15mg x 1 Lọ']]);
 T('dẫn lưu hết dịch',`${S}|${N}||||04|06`,[['04','Vết mổ khô\nDẫn lưu ra 20 ml/24h'],['06','Vết mổ khô, không còn ra dịch']],undefined,'Đặt dẫn lưu áp lực.');
 T('dẫn lưu rút sau hết dịch',`${S}|${N}||||04|06`,[['04','Vết mổ khô\nDẫn lưu ra 20 ml/24h'],['06','Vết mổ khô, dẫn lưu không ra thêm dịch'],['07','Rút dẫn lưu']],undefined,'Đặt dẫn lưu áp lực.');
+T('nhận diện Dalbavancin',`${S}|${N}|||Dalbavancin04-04||`,[['04','Vết mổ khô\nDalbavancin 500mg\n500mg x 1 Lọ']]);
 
 // Hậu phẫu và dẫn lưu theo ví dụ của Kiên
 { const nov=(proc,notes)=>mk([],proc).slice(0,1).concat(`PHIẾU PHẪU THUẬT\n- Phẫu thuật/ thủ thuật lúc: 09 giờ ngày 02/09/2026\n- Phương pháp phẫu thuật/ thủ thuật: ${proc}\n- Loại\nĐặt dẫn lưu`,'TỜ ĐIỀU TRỊ MS: 36\n'+notes);
