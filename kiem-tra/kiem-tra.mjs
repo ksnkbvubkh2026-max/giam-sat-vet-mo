@@ -11,7 +11,13 @@ const trung = Q.KHANG_SINH.filter(x => Q.KHONG_PHAI_KHANG_SINH.some(y => x.toLow
 // File app cần dùng phải có đủ, và không có dữ liệu bệnh nhân
 const can = [...doc('sw.js').matchAll(/'([\w./-]+\.\w+)'/g)].map(m => m[1]); const coThuVien = fs.existsSync(path.join(goc, 'vendor/pdf.min.mjs')); if (!coThuVien) { console.log('Đang tải thư viện từ app đang chạy'); fs.mkdirSync(path.join(goc, 'vendor'), { recursive: true }); for (const f of ['pdf.min.mjs', 'pdf.worker.min.mjs']) fs.writeFileSync(path.join(goc, 'vendor', f), Buffer.from(await (await fetch('https://ksnkbvubkh2026-max.github.io/giam-sat-vet-mo/vendor/' + f)).arrayBuffer())); }
 bao(can.filter(f => coThuVien || !f.startsWith('vendor/')).every(f => fs.existsSync(path.join(goc, f))), 'đủ file của app', can.filter(f => !fs.existsSync(path.join(goc, f))).join(', '));
-const tat = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(x => ['.git', 'node_modules'].includes(x.name) ? [] : x.isDirectory() ? tat(path.join(d, x.name)) : [path.relative(goc, path.join(d, x.name)).replace(/\\/g, '/')]);
+// File được gọi tới phải có trong danh sách của sw.js, nếu không app thật sẽ thiếu file
+const goi = ['app.js', 'reader.js', 'quy-tac.js'].flatMap(f => [...doc(f).matchAll(/(?:from|import)\s*\(?\s*'\.\/([^']+)'/g)].map(m => m[1])).concat([...doc('index.html').matchAll(/(?:src|href)="(?:\.?\/)?([\w./-]+)"/g)].map(m => m[1]));
+const sot = [...new Set(goi)].filter(f => !can.includes(f)); bao(goi.length > 5 && !sot.length, 'file mới đã khai báo trong sw.js', sot.join(', '));
+// Không gửi dữ liệu ra ngoài
+const csp = /connect-src ([^;"]*)/.exec(doc('index.html'))?.[1].trim(); bao(csp === "'self' data: blob:" && /default-src 'none'/.test(doc('index.html')) && /script-src 'self' 'wasm-unsafe-eval';/.test(doc('index.html')), 'chặn gửi dữ liệu ra ngoài', 'Content-Security-Policy trong index.html đã bị đổi');
+bao(/indexedDB\.open\('vetmo', 1\)/.test(doc('app.js')), 'giữ nguyên nơi lưu ca bệnh', 'tên hoặc phiên bản IndexedDB đã đổi, ca cũ có thể không mở được');
+const tat = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(x => ['.git', 'node_modules', '_site', 'dist'].includes(x.name) ? [] : x.isDirectory() ? tat(path.join(d, x.name)) : [path.relative(goc, path.join(d, x.name)).replace(/\\/g, '/')]);
 const cam = tat(goc).filter(f => (/\.(pdf|csv|xlsx?|docx?|zip|jpe?g|heic)$/i.test(f) && f !== 'kiem-tra/benh_an_mau.pdf') || (/\.json$/i.test(f) && !/^(package|package-lock|metadata|tsconfig)\.json$/.test(f))); bao(!cam.length, 'không có file bệnh án hay sao lưu', cam.join(', '));
 // Đọc thử một PDF giả từ đầu đến cuối
 const pdfjs = await import('../vendor/pdf.min.mjs'); pdfjs.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdf.worker.min.mjs', import.meta.url).href;

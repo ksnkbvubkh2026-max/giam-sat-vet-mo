@@ -10,3 +10,5 @@ node_modules/
 *.xls*
 *.doc*
 *.zip
+_site/
+dist/

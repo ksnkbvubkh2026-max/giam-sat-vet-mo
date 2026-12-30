@@ -1,7 +1,8 @@
-name: Kiểm tra app
+name: Kiểm tra và đăng app
 on:
   push:
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -10,7 +11,34 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: thu-vien
+          path: .thu-vien
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - run: rm -rf vendor && mv .thu-vien/vendor vendor && rm -rf .thu-vien
       - run: node kiem-tra/kiem-tra.mjs
+      - run: node kiem-tra/dong-goi.mjs
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  # Chỉ chạy khi kiểm tra đạt. Không đạt thì app trên điện thoại giữ nguyên bản cũ.
+  dang-app:
+    needs: kiem-tra
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: dang-app
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4
