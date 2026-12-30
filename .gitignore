@@ -1,7 +1,12 @@
+vendor/
+node_modules/
 *.pdf
 !kiem-tra/benh_an_mau.pdf
 *.csv
 *.json
+!package.json
+!package-lock.json
+!metadata.json
 *.xls*
 *.doc*
 *.zip

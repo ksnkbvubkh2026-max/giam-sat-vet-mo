@@ -1,0 +1,11 @@
+{
+  "name": "giam-sat-vet-mo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node xem-truoc.mjs",
+    "start": "node xem-truoc.mjs",
+    "build": "node kiem-tra/kiem-tra.mjs",
+    "test": "node kiem-tra/kiem-tra.mjs"
+  }
+}

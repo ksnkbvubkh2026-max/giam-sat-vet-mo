@@ -5,15 +5,16 @@ let sai = 0; const bao = (ok, ten, chiTiet = '') => { console.log(ok ? 'ĐẠT' 
 // Viết sai dấu nháy, dấu phẩy, ngoặc
 for (const f of ['quy-tac.js', 'reader.js', 'app.js', 'sw.js']) { const tam = path.join(goc, 'kiem-tra', '.tam-' + f.replace('.js', f === 'sw.js' ? '.cjs' : '.mjs')); fs.writeFileSync(tam, doc(f)); try { execFileSync(process.execPath, ['--check', tam], { stdio: 'pipe' }); bao(true, 'cú pháp ' + f); } catch (e) { bao(false, 'cú pháp ' + f, '\n' + String(e.stderr).split('\n').slice(0, 4).join('\n')); } finally { fs.unlinkSync(tam); } }
 if (sai) { console.log('\nKHÔNG ĐẠT. Sửa lỗi cú pháp ở trên rồi thử lại.'); process.exit(1); }
-const Q = await import('../quy-tac.js'), { readPdf, parseRecord } = await import('../reader.js'), pdfjs = await import('../vendor/pdf.min.mjs');
+const Q = await import('../quy-tac.js'), { readPdf, parseRecord } = await import('../reader.js');
 for (const [k, v] of Object.entries(Q)) if (Array.isArray(v)) { const xau = v.filter(x => typeof x !== 'string' || x.trim().length < 2); bao(v.length && !xau.length, 'danh sách ' + k, 'có mục trống hoặc quá ngắn: ' + JSON.stringify(xau)); }
 const trung = Q.KHANG_SINH.filter(x => Q.KHONG_PHAI_KHANG_SINH.some(y => x.toLowerCase() === y.toLowerCase())); bao(!trung.length, 'thuốc không nằm ở cả hai danh sách', trung.join(', '));
 // File app cần dùng phải có đủ, và không có dữ liệu bệnh nhân
-const can = [...doc('sw.js').matchAll(/'([\w./-]+\.\w+)'/g)].map(m => m[1]); bao(can.every(f => fs.existsSync(path.join(goc, f))), 'đủ file của app', can.filter(f => !fs.existsSync(path.join(goc, f))).join(', '));
-const tat = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(x => x.name === '.git' ? [] : x.isDirectory() ? tat(path.join(d, x.name)) : [path.relative(goc, path.join(d, x.name)).replace(/\\/g, '/')]);
-const cam = tat(goc).filter(f => (/\.(pdf|csv|xlsx?|docx?|zip|jpe?g|heic)$/i.test(f) && f !== 'kiem-tra/benh_an_mau.pdf') || /\.json$/i.test(f)); bao(!cam.length, 'không có file bệnh án hay sao lưu', cam.join(', '));
+const can = [...doc('sw.js').matchAll(/'([\w./-]+\.\w+)'/g)].map(m => m[1]); const coThuVien = fs.existsSync(path.join(goc, 'vendor/pdf.min.mjs')); if (!coThuVien) { console.log('Đang tải thư viện từ app đang chạy'); fs.mkdirSync(path.join(goc, 'vendor'), { recursive: true }); for (const f of ['pdf.min.mjs', 'pdf.worker.min.mjs']) fs.writeFileSync(path.join(goc, 'vendor', f), Buffer.from(await (await fetch('https://ksnkbvubkh2026-max.github.io/giam-sat-vet-mo/vendor/' + f)).arrayBuffer())); }
+bao(can.filter(f => coThuVien || !f.startsWith('vendor/')).every(f => fs.existsSync(path.join(goc, f))), 'đủ file của app', can.filter(f => !fs.existsSync(path.join(goc, f))).join(', '));
+const tat = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(x => ['.git', 'node_modules'].includes(x.name) ? [] : x.isDirectory() ? tat(path.join(d, x.name)) : [path.relative(goc, path.join(d, x.name)).replace(/\\/g, '/')]);
+const cam = tat(goc).filter(f => (/\.(pdf|csv|xlsx?|docx?|zip|jpe?g|heic)$/i.test(f) && f !== 'kiem-tra/benh_an_mau.pdf') || (/\.json$/i.test(f) && !/^(package|package-lock|metadata|tsconfig)\.json$/.test(f))); bao(!cam.length, 'không có file bệnh án hay sao lưu', cam.join(', '));
 // Đọc thử một PDF giả từ đầu đến cuối
-pdfjs.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdf.worker.min.mjs', import.meta.url).href;
+const pdfjs = await import('../vendor/pdf.min.mjs'); pdfjs.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdf.worker.min.mjs', import.meta.url).href;
 { const p = await readPdf(pdfjs, new Uint8Array(fs.readFileSync(path.join(goc, 'kiem-tra/benh_an_mau.pdf')))), r = parseRecord(p.pages), F = r.fields;
   const can = { code: '99990001', name: 'BỆNH NHÂN MẪU', birthYear: '1980', gender: 'Nữ', admissionDate: '2026-12-01', dischargeDate: '2026-12-10', surgeryDate: '2026-12-03', asa: '2', drainStart: '2026-12-04', drainEnd: '2026-12-05', prophylaxis: 'Biofazolin', woundClass: 'Sạch (I)' };
   for (const k in can) bao(F[k].v === can[k], 'PDF mẫu: ' + k, `cần ${can[k]}, ra ${F[k].v}`); await p.task.destroy(); }
