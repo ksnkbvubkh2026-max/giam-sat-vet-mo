@@ -20,7 +20,7 @@ export const KHANG_SINH = [
   'Polymyxin', 'Aztreonam', 'Ciprobay', 'Tavanic', 'Avelox', 'Tarivid',
   'Norfloxacin', 'Flagyl', 'Dalacin', 'Zithromax', 'Klacid', 'Bactrim',
   'Trimethoprim', 'Sulfamethoxazol', 'Bidiclav', 'Medoclav', 'Ofmantine', 'Tobrex',
-  'Meronem',
+  'Meronem', 'Tedizolid',
 ];
 
 // Thuốc không phải kháng sinh: app sẽ không hỏi lại
