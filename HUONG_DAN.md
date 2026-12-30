@@ -1,50 +1,39 @@
 # Hướng dẫn sửa app Giám sát vết mổ trên điện thoại
 
-- App: https://ksnkbvubkh2026-max.github.io/giam-sat-vet-mo/
-- Mã nguồn: https://github.com/ksnkbvubkh2026-max/giam-sat-vet-mo
-- Cần đăng nhập GitHub bằng tài khoản của khoa: `ksnkbvubkh2026-max`
+- App để dùng hằng ngày: https://ksnkbvubkh2026-max.github.io/giam-sat-vet-mo/
+- Chỗ chat để sửa app: https://aistudio.google.com/apps/79ccac09-723b-41c8-b9ca-7c5e5221e5ef
 
-**Quan trọng:** trang mã nguồn này ai cũng xem được. Không đưa bệnh án, ảnh, tên hay mã bệnh nhân lên đây. Không gửi bệnh án thật cho AI.
+Mở cả hai bằng Chrome, không mở trong Zalo. Chỗ chat cần đăng nhập Google bằng tài khoản của khoa.
 
-## Không cần sửa mã
+**Quan trọng:** chỗ chat chỉ để sửa app. Không tải bệnh án thật lên đó, không gửi tên hay mã bệnh nhân. Nhập ca bệnh thì dùng app hằng ngày.
 
-Khi app hỏi "Thuốc khác. Chạm vào nếu là kháng sinh", chỉ cần chạm vào tên thuốc. Máy đó sẽ nhớ. Muốn mọi máy đều nhớ thì làm theo Cách 1.
+## Sửa app bằng chat
 
-## Cách 1: Thêm hoặc bớt từ ngữ (miễn phí)
+1. Mở chỗ chat, bấm biểu tượng **Chat** ở góc dưới bên trái.
+2. Viết yêu cầu, ví dụ:
 
-Dùng khi cần thêm tên kháng sinh, hoặc thêm câu bác sĩ hay ghi về vết mổ khô, hết dẫn lưu, cho ra viện, dấu hiệu nhiễm khuẩn.
+   > Bệnh án ghi "vết mổ khô, không rỉ dịch". App đang để trống phân loại vết mổ. Đúng phải là Sạch (I). Sửa giúp tôi, thêm tình huống này vào phần kiểm tra rồi chạy kiểm tra.
 
-1. Mở https://github.com/ksnkbvubkh2026-max/giam-sat-vet-mo/edit/main/quy-tac.js
-2. Tìm đúng nhóm rồi thêm từ mới, ví dụ `'Tên thuốc',` (có hai dấu nháy đơn và dấu phẩy).
-3. Tăng số ở dòng `PHIEN_BAN`, ví dụ `1.3.0` thành `1.3.1`.
-4. Bấm **Commit changes**, chọn **Create a new branch**, bấm **Propose changes**, rồi **Create pull request**.
-5. Đợi khoảng 1 phút:
-   - Dấu xanh: bấm **Merge pull request**, rồi **Confirm merge**.
-   - Dấu đỏ: **không bấm Merge**. Bấm vào dấu đỏ để xem dòng ghi `LỖI`, sửa lại, hoặc bấm **Close pull request** để bỏ.
-6. Đợi 1–2 phút, mở lại app. Vào **Sao lưu**, xem số phiên bản ở cuối trang đã đổi chưa.
+3. Đợi trả lời xong, bấm biểu tượng con mắt để xem trước.
+4. Bấm bánh răng ở góc trên bên phải, chọn **GitHub** (vuốt hàng nút trên cùng sang trái nếu chưa thấy). Ghi vài chữ vào ô **Commit message**, bấm nút lưu ở cuối trang (**Push changes to GitHub**).
+5. Đợi khoảng 2 phút, đóng app hằng ngày rồi mở lại. Vào **Sao lưu**, xem số phiên bản ở cuối trang đã đổi chưa.
 
-## Cách 2: Nhờ AI sửa hoặc thêm tính năng
+Nếu số phiên bản không đổi, bản sửa chưa đạt kiểm tra và app vẫn giữ bản cũ. Quay lại chat, viết: "Chạy node kiem-tra/kiem-tra.mjs và sửa các lỗi." Sau đó lưu lại như bước 4.
 
-Dùng khi cần thay đổi lớn hơn, ví dụ thêm mục mới, thêm báo cáo. Cần một công cụ AI sửa được mã trên GitHub, thường là gói trả phí. Ví dụ ứng dụng Claude (gói Pro trở lên):
+Mục GitHub có thể báo có thay đổi mới cần lấy về (**Pull**). Khi đó lấy về trước rồi mới sửa.
 
-1. Mở ứng dụng Claude, vào **Code**, kết nối GitHub của khoa, chọn `giam-sat-vet-mo`.
-2. Dán yêu cầu theo mẫu:
+**Không bấm** Publish, Remix, hay Sync to a new repository. Các nút đó tạo ra app khác, không cập nhật app đang dùng.
 
-   > Đọc AGENTS.md trước. Tôi cần sửa: (mô tả).
-   > Bệnh án ghi: "(chép câu đó, bỏ tên và mã bệnh nhân)".
-   > App đang ra: (…). Đúng phải là: (…).
-   > Thêm một tình huống giả vào phần kiểm tra, chạy kiểm tra, rồi tạo pull request. Không tự merge.
+## Sau khi sửa
 
-3. Mở pull request trên GitHub, làm tiếp từ bước 5 của Cách 1.
+Thử lại 1–2 bệnh án đã biết chắc kết quả trên app hằng ngày trước khi dùng cho ca mới. Phần kiểm tra tự động chỉ thử các tình huống mẫu, không bảo đảm đúng với mọi bệnh án.
 
-## Sau khi cập nhật
+## Khi sửa xong bị sai
 
-Thử lại 1–2 bệnh án đã biết chắc kết quả trước khi dùng cho ca mới. Dấu xanh chỉ cho biết các tình huống mẫu vẫn đúng, không bảo đảm đúng với mọi bệnh án.
+Viết trong chat: "Bỏ lần sửa vừa rồi, trả lại như trước, tăng số phiên bản." Xem trước, rồi lưu như bước 4.
 
-## Quay về bản cũ khi bị hỏng
+Ca bệnh nằm trên điện thoại, không nằm trong mã, nên sửa app không xoá ca. Vẫn nên bấm **Sao lưu** trước khi sửa.
 
-1. Vào https://github.com/ksnkbvubkh2026-max/giam-sat-vet-mo/pulls?q=is%3Amerged
-2. Mở lần sửa gần nhất, bấm **Revert**, rồi **Create pull request**.
-3. Đợi dấu xanh, bấm **Merge pull request**.
+## Không cần sửa app
 
-Ca bệnh nằm trên điện thoại, không nằm ở đây, nên sửa hay quay về bản cũ không xoá ca. Vẫn nên bấm **Sao lưu** trước khi cập nhật.
+Khi app hỏi "Thuốc khác. Chạm vào nếu là kháng sinh", chỉ cần chạm vào tên thuốc. Máy đó sẽ nhớ.

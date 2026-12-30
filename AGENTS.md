@@ -10,7 +10,7 @@ Web app tĩnh, chạy trên điện thoại, đọc PDF bệnh án (EMR) ngay tr
 - Giữ HTML, CSS, JavaScript thuần. Không chuyển sang React, Vite, TypeScript, Tailwind. Không thêm thư viện, máy chủ, Gemini API, cơ sở dữ liệu đám mây. Không tạo lại app từ đầu, chỉ sửa đúng chỗ được yêu cầu.
 - Xem trước: `npm run dev` (cổng 3000, `xem-truoc.mjs`). Không sửa `xem-truoc.mjs`, `kiem-tra/dong-goi.mjs`, `.github/`.
 - Mỗi lần lưu vào `main`, GitHub tự kiểm tra. Đạt thì app trên điện thoại được cập nhật, không đạt thì giữ bản cũ.
-- Tăng `PHIEN_BAN` trong `quy-tac.js` mỗi lần sửa.
+- Lần sửa nào cũng tăng `PHIEN_BAN` trong `quy-tac.js`, kể cả khi người dùng không nhắc.
 - Giao diện: chữ ngắn, chuyên nghiệp, không emoji, dùng tốt ở màn hình rộng 375px. Mọi chữ từ PDF phải qua `h()` trước khi đưa vào HTML.
 
 ## File
